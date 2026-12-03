@@ -52,6 +52,11 @@
             "name": "tab",
             "type": "string",
             "nullable": true
+        },
+        {
+            "name": "attachments",
+            "type": "array",
+            "nullable": false
         }
     ]
 }

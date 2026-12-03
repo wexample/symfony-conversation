@@ -30,6 +30,9 @@ class MessageDto extends AbstractEntityDto
     /** The browser tab it was written from — an answer, the tab of what it answers. */
     public ?string $tab = null;
 
+    /** @var list<array{name: string, mimeType: string, size: int}> the files sent with it, described */
+    public array $attachments = [];
+
     /**
      * @param \Wexample\SymfonyConversation\Entity\ConversationMessage $entity
      */
@@ -45,6 +48,7 @@ class MessageDto extends AbstractEntityDto
         $dto->tokens = $entity->getTokens();
         $dto->providerMessageIdentifier = $entity->getProviderMessageIdentifier();
         $dto->tab = $entity->getTab();
+        $dto->attachments = $entity->getAttachments();
 
         foreach ($entity->getMentions() as $mentioned) {
             $dto->mentions[] = (string) $mentioned->getId();

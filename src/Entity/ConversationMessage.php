@@ -72,6 +72,16 @@ class ConversationMessage extends AbstractEntity
     #[ORM\Column(type: Types::STRING, length: 64, nullable: true)]
     protected ?string $tab = null;
 
+    /**
+     * The files sent with it, as they were described — each `{ name,
+     * mimeType, size }` —, not the files: kept by whoever answers the line
+     * (MessageCreatedEvent::$files), never here. Null for a line sent alone.
+     *
+     * @var list<array{name: string, mimeType: string, size: int}>|null
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    protected ?array $attachments = null;
+
     public function __construct(Conversation $conversation)
     {
         parent::__construct();
@@ -143,6 +153,20 @@ class ConversationMessage extends AbstractEntity
     public function setTokens(?int $tokens): static
     {
         $this->tokens = $tokens;
+
+        return $this;
+    }
+
+    /** @return list<array{name: string, mimeType: string, size: int}> */
+    public function getAttachments(): array
+    {
+        return $this->attachments ?? [];
+    }
+
+    /** @param list<array{name: string, mimeType: string, size: int}>|null $attachments */
+    public function setAttachments(?array $attachments): static
+    {
+        $this->attachments = $attachments ? array_values($attachments) : null;
 
         return $this;
     }

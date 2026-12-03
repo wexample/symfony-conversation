@@ -2,6 +2,7 @@
 
 namespace Wexample\SymfonyConversation\Api\Controller;
 
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Wexample\SymfonyApi\Api\Attribute\ApiAccess;
@@ -36,13 +37,22 @@ class MessageController extends AbstractApiController
 
     final public const string ROUTE_LIST = 'list';
 
+    /** The form field the files of a line are sent under, its words in `data` (multipart). */
+    final public const string FIELD_FILES = 'files';
+
+    /** How many files a line takes at most. */
+    final public const int FILES_MAX = 10;
+
     /**
      * Writes the words of the person sending them, and says so for whoever
-     * answers — an agent taking part, the people named.
+     * answers — an agent taking part, the people named. Files may go with
+     * them, or alone (multipart: the line in `data`, the files in `files[]`):
+     * the line keeps what they are, whoever answers keeps the files.
      */
     #[Route(path: 'create', name: self::ROUTE_CREATE, methods: [Request::METHOD_POST], options: AbstractController::ROUTE_OPTIONS_ONLY_EXPOSE)]
     #[ValidateRequestContent(dto: CreateMessageDto::class, attributeName: 'createMessageDto')]
     public function create(
+        Request $request,
         CreateMessageDto $createMessageDto,
         ConversationRepository $conversationRepository,
         UserParticipantRepository $userParticipantRepository,
@@ -59,9 +69,17 @@ class MessageController extends AbstractApiController
         $this->denyAccessUnlessGranted(AbstractEntityVoter::EDIT, $conversation);
 
         $body = trim((string) $createMessageDto->body);
+        $files = array_values(array_filter(
+            $request->files->all(self::FIELD_FILES),
+            static fn (mixed $file): bool => $file instanceof UploadedFile && $file->isValid(),
+        ));
 
-        if ('' === $body) {
-            return self::apiResponseError('A message needs a body.');
+        if ('' === $body && [] === $files) {
+            return self::apiResponseError('A message needs a body, or files.');
+        }
+
+        if (count($files) > self::FILES_MAX) {
+            return self::apiResponseError(sprintf('A message takes %d files at most.', self::FILES_MAX));
         }
 
         // Named among the conversation's own people, nobody else.
@@ -85,6 +103,7 @@ class MessageController extends AbstractApiController
                 : null,
             mentions: $mentions,
             tab: $createMessageDto->tab ?: null,
+            files: $files,
         );
 
         return self::apiResponseSuccess(data: $normalizer->normalize($message));

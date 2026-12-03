@@ -10,7 +10,8 @@ use Wexample\SymfonyHelpers\Helper\VariableHelper;
 
 /**
  * What is said to write in a conversation: which one, what, whom it names,
- * the browser tab it is written from.
+ * the browser tab it is written from. Its files, when it has some, are sent
+ * beside it (multipart, `files[]`), these fields then in `data`.
  * Neither its author nor its type is asked: a line written here is the words
  * of the person sending it, and letting the caller name another would let it
  * speak for them.

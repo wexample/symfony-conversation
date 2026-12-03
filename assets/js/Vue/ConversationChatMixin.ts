@@ -2,6 +2,9 @@ import ApiService from '@wexample/symfony-loader/js/Services/ApiService';
 import BrowserTab from '@wexample/symfony-loader/js/Class/BrowserTab';
 import ConversationMessage from '../../Entity/ConversationMessage';
 
+// How many files a line takes at most, as the server says (MessageController::FILES_MAX).
+const FILES_MAX = 10;
+
 // What the server publishes on the conversation's topic when a line is written.
 const EVENT_MESSAGE_CREATED = 'message-created';
 
@@ -133,20 +136,42 @@ const ConversationChatMixin = {
       });
     },
 
+    // Files go with a line, or alone: told to whoever answers it — an engine
+    // sending them on —, the line keeping what they are.
+    acceptsAttachments() {
+      return true;
+    },
+
+    // As many as the server takes (MessageController::FILES_MAX).
+    getAttachmentLimit() {
+      return FILES_MAX;
+    },
+
+    // The files sent with a line, as it keeps them: `{ name, mimeType, size }`.
+    getMessageAttachments(entity) {
+      return Array.isArray(entity.attachments) ? entity.attachments : [];
+    },
+
     // The people the line names travel with it, by their participant id.
     async postMessage(content, files = [], { mentions = [] } = {}) {
-      await this.app.getServiceOrFail(ApiService).getClient().post({
-        path: 'conversation-message/create',
-        options: {
-          json: {
-            conversation: this.conversationId,
-            body: content,
-            mentions: mentions.map((person) => person.id).filter(Boolean),
-            // The tab written from: what answers it is this tab's.
-            tab: BrowserTab.current().id
-          }
-        }
-      });
+      const client = this.app.getServiceOrFail(ApiService).getClient();
+      const line = {
+        conversation: this.conversationId,
+        body: content,
+        mentions: mentions.map((person) => person.id).filter(Boolean),
+        // The tab written from: what answers it is this tab's.
+        tab: BrowserTab.current().id
+      };
+
+      if (files.length) {
+        // Files go beside the line: its words in `data`, the files in `files[]`.
+        const form = new FormData();
+        form.append('data', JSON.stringify(line));
+        files.forEach((file) => form.append('files[]', file, file.name));
+        await client.postFormData({ path: 'conversation-message/create', formData: form });
+      } else {
+        await client.post({ path: 'conversation-message/create', options: { json: line } });
+      }
 
       this.markRead();
     },

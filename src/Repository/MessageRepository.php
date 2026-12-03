@@ -4,6 +4,7 @@ namespace Wexample\SymfonyConversation\Repository;
 
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Wexample\SymfonyConversation\Entity\Conversation;
 use Wexample\SymfonyConversation\Entity\ConversationMessage;
@@ -68,10 +69,20 @@ class MessageRepository extends AbstractRepository
         ?string $providerMessageIdentifier = null,
         array $mentions = [],
         ?string $tab = null,
+        array $files = [],
     ): ConversationMessage {
         $message = $this->createNewMessage($conversation, $type, $body, $author);
         // The browser tab it was written from, when one wrote it.
         $message->setTab($tab);
+        // The files sent with it, described: the files go to whoever answers.
+        $message->setAttachments(array_map(
+            static fn (UploadedFile $file): array => [
+                'name' => $file->getClientOriginalName(),
+                'mimeType' => $file->getClientMimeType() ?: 'application/octet-stream',
+                'size' => (int) $file->getSize(),
+            ],
+            $files
+        ));
         // Unique: what names the line twice is written once, the second
         // refused by the database.
         $message->setProviderMessageIdentifier($providerMessageIdentifier);
@@ -83,7 +94,7 @@ class MessageRepository extends AbstractRepository
         $conversation->setDateLastMessage($message->getDateCreated());
         $this->save($message);
 
-        $this->eventDispatcher->dispatch(new MessageCreatedEvent($message));
+        $this->eventDispatcher->dispatch(new MessageCreatedEvent($message, $files));
 
         return $message;
     }
