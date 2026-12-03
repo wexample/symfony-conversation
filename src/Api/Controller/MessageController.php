@@ -104,6 +104,7 @@ class MessageController extends AbstractApiController
             mentions: $mentions,
             tab: $createMessageDto->tab ?: null,
             files: $files,
+            voice: array_values(array_filter($createMessageDto->voice ?? [], 'is_int')),
         );
 
         return self::apiResponseSuccess(data: $normalizer->normalize($message));

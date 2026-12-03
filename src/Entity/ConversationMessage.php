@@ -74,7 +74,7 @@ class ConversationMessage extends AbstractEntity
 
     /**
      * The files sent with it, as they were described — each `{ name,
-     * mimeType, size }` —, not the files: kept by whoever answers the line
+     * mimeType, size }`, `voice` when recorded as one —, not the files: kept by whoever answers the line
      * (MessageCreatedEvent::$files), never here. Null for a line sent alone.
      *
      * @var list<array{name: string, mimeType: string, size: int}>|null

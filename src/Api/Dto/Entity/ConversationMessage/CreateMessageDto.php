@@ -29,6 +29,10 @@ class CreateMessageDto extends AbstractDto
     #[Type(VariableHelper::VARIABLE_TYPE_ARRAY)]
     public ?array $mentions = null;
 
+    /** @var int[]|null The files recorded as a voice — not picked —, by their place among the files sent. */
+    #[Type(VariableHelper::VARIABLE_TYPE_ARRAY)]
+    public ?array $voice = null;
+
     /** The browser tab written from (BrowserTab): what answers it is that tab's. */
     #[Type(VariableHelper::VARIABLE_TYPE_STRING)]
     #[Length(max: 64)]

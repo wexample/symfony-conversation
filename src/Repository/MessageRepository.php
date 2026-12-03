@@ -70,18 +70,21 @@ class MessageRepository extends AbstractRepository
         array $mentions = [],
         ?string $tab = null,
         array $files = [],
+        array $voice = [],
     ): ConversationMessage {
         $message = $this->createNewMessage($conversation, $type, $body, $author);
         // The browser tab it was written from, when one wrote it.
         $message->setTab($tab);
-        // The files sent with it, described: the files go to whoever answers.
+        // The files sent with it, described — those recorded as a voice said
+        // so (`voice`) —: the files go to whoever answers.
         $message->setAttachments(array_map(
-            static fn (UploadedFile $file): array => [
+            static fn (UploadedFile $file, int $index): array => [
                 'name' => $file->getClientOriginalName(),
                 'mimeType' => $file->getClientMimeType() ?: 'application/octet-stream',
                 'size' => (int) $file->getSize(),
-            ],
-            $files
+            ] + (in_array($index, $voice, true) ? ['voice' => true] : []),
+            $files,
+            array_keys($files)
         ));
         // Unique: what names the line twice is written once, the second
         // refused by the database.

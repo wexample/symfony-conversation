@@ -1,5 +1,6 @@
 import ApiService from '@wexample/symfony-loader/js/Services/ApiService';
 import BrowserTab from '@wexample/symfony-loader/js/Class/BrowserTab';
+import VoiceNoteRecorder from '@wexample/symfony-design-system/js/Class/VoiceNoteRecorder';
 import ConversationMessage from '../../Entity/ConversationMessage';
 
 // How many files a line takes at most, as the server says (MessageController::FILES_MAX).
@@ -160,7 +161,9 @@ const ConversationChatMixin = {
         body: content,
         mentions: mentions.map((person) => person.id).filter(Boolean),
         // The tab written from: what answers it is this tab's.
-        tab: BrowserTab.current().id
+        tab: BrowserTab.current().id,
+        // The files recorded as a voice, by their place among the files.
+        voice: files.map((file, index) => (VoiceNoteRecorder.isVoiceNote(file) ? index : null)).filter((index) => index !== null)
       };
 
       if (files.length) {
