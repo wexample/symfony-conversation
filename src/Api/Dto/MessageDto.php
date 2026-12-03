@@ -27,6 +27,9 @@ class MessageDto extends AbstractEntityDto
     /** @var string[] the participants it names, by id */
     public array $mentions = [];
 
+    /** The browser tab it was written from — an answer, the tab of what it answers. */
+    public ?string $tab = null;
+
     /**
      * @param \Wexample\SymfonyConversation\Entity\ConversationMessage $entity
      */
@@ -41,6 +44,7 @@ class MessageDto extends AbstractEntityDto
         $dto->dateCreated = $entity->getDateCreated()?->format(DATE_ATOM);
         $dto->tokens = $entity->getTokens();
         $dto->providerMessageIdentifier = $entity->getProviderMessageIdentifier();
+        $dto->tab = $entity->getTab();
 
         foreach ($entity->getMentions() as $mentioned) {
             $dto->mentions[] = (string) $mentioned->getId();

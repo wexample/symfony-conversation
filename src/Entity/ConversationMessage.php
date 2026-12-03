@@ -63,6 +63,15 @@ class ConversationMessage extends AbstractEntity
     #[ORM\Column(type: Types::INTEGER, nullable: true)]
     protected ?int $tokens = null;
 
+    /**
+     * The browser tab it was written from (the page's BrowserTab) — an
+     * answer, the tab of what it answers —: what the tabs open on the
+     * conversation tell their own lines, and the answers to them, by.
+     * Null for a line no tab wrote.
+     */
+    #[ORM\Column(type: Types::STRING, length: 64, nullable: true)]
+    protected ?string $tab = null;
+
     public function __construct(Conversation $conversation)
     {
         parent::__construct();
@@ -134,6 +143,18 @@ class ConversationMessage extends AbstractEntity
     public function setTokens(?int $tokens): static
     {
         $this->tokens = $tokens;
+
+        return $this;
+    }
+
+    public function getTab(): ?string
+    {
+        return $this->tab;
+    }
+
+    public function setTab(?string $tab): static
+    {
+        $this->tab = $tab;
 
         return $this;
     }

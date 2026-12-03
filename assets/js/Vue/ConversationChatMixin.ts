@@ -1,4 +1,5 @@
 import ApiService from '@wexample/symfony-loader/js/Services/ApiService';
+import BrowserTab from '@wexample/symfony-loader/js/Class/BrowserTab';
 import ConversationMessage from '../../Entity/ConversationMessage';
 
 // What the server publishes on the conversation's topic when a line is written.
@@ -140,7 +141,9 @@ const ConversationChatMixin = {
           json: {
             conversation: this.conversationId,
             body: content,
-            mentions: mentions.map((person) => person.id).filter(Boolean)
+            mentions: mentions.map((person) => person.id).filter(Boolean),
+            // The tab written from: what answers it is this tab's.
+            tab: BrowserTab.current().id
           }
         }
       });

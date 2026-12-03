@@ -47,6 +47,11 @@
             "name": "mentions",
             "type": "array",
             "nullable": false
+        },
+        {
+            "name": "tab",
+            "type": "string",
+            "nullable": true
         }
     ]
 }

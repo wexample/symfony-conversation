@@ -67,8 +67,11 @@ class MessageRepository extends AbstractRepository
         ?ConversationParticipant $author = null,
         ?string $providerMessageIdentifier = null,
         array $mentions = [],
+        ?string $tab = null,
     ): ConversationMessage {
         $message = $this->createNewMessage($conversation, $type, $body, $author);
+        // The browser tab it was written from, when one wrote it.
+        $message->setTab($tab);
         // Unique: what names the line twice is written once, the second
         // refused by the database.
         $message->setProviderMessageIdentifier($providerMessageIdentifier);

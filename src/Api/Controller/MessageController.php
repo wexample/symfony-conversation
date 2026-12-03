@@ -84,6 +84,7 @@ class MessageController extends AbstractApiController
                 ? $userParticipantRepository->findOneByConversationAndUser($conversation, $user)
                 : null,
             mentions: $mentions,
+            tab: $createMessageDto->tab ?: null,
         );
 
         return self::apiResponseSuccess(data: $normalizer->normalize($message));
