@@ -165,15 +165,34 @@ class MessageRepository extends AbstractRepository
      */
     public function countUnreadForUser(UserEntityInterface $user): int
     {
+        return array_sum($this->countUnreadByConversationForUser($user));
+    }
+
+    /**
+     * The same, conversation by conversation: those with something waiting
+     * alone, by their id.
+     *
+     * @return array<string, int>
+     */
+    public function countUnreadByConversationForUser(UserEntityInterface $user): array
+    {
         $alias = $this->getEntityQueryAlias();
 
-        return (int) $this->createQueryBuilder($alias)
-            ->select('COUNT('.$alias.'.id)')
+        $rows = $this->createQueryBuilder($alias)
+            ->select('IDENTITY('.$alias.'.conversation) AS conversation', 'COUNT('.$alias.'.id) AS unread')
             ->innerJoin(UserConversationParticipant::class, 'reader', 'ON', 'reader.conversation = '.$alias.'.conversation AND reader.user = :user')
             ->andWhere($alias.'.author IS NULL OR '.'IDENTITY('.$alias.'.author) != reader.id')
             ->andWhere('reader.dateLastRead IS NULL OR '.$alias.'.dateCreated > reader.dateLastRead')
+            ->groupBy($alias.'.conversation')
             ->setParameter('user', $user)
             ->getQuery()
-            ->getSingleScalarResult();
+            ->getArrayResult();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[(string) $row['conversation']] = (int) $row['unread'];
+        }
+
+        return $counts;
     }
 }

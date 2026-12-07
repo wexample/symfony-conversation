@@ -33,12 +33,18 @@ final readonly class ConversationUnreadService
         return $this->messages->countUnreadForUser($user);
     }
 
+    /**
+     * Said as it changes: the total, and conversation by conversation those
+     * with something waiting (`conversations`, by id) — what marks each tab.
+     */
     public function publishFor(UserEntityInterface $user): void
     {
+        $conversations = $this->messages->countUnreadByConversationForUser($user);
+
         $this->publisher->publishEvent(
             LiveTopicHelper::entity($user, LiveTopicAction::EVENT),
             self::EVENT_UNREAD,
-            ['unread' => $this->countFor($user)]
+            ['unread' => array_sum($conversations), 'conversations' => (object) $conversations]
         );
     }
 }
