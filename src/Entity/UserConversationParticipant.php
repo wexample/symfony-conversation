@@ -2,8 +2,8 @@
 
 namespace Wexample\SymfonyConversation\Entity;
 
-use Doctrine\DBAL\Types\Types;
 use DateTimeInterface;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Wexample\Pseudocode\Attribute\PseudocodeExport;
 use Wexample\SymfonyConversation\Repository\UserParticipantRepository;
