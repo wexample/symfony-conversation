@@ -195,4 +195,41 @@ class MessageRepository extends AbstractRepository
 
         return $counts;
     }
+
+    /**
+     * The lines waiting for a person, by the browser tab they belong to: a
+     * line naming a tab the person wrote from in its conversation — an
+     * agent's answer, which takes the tab of whoever spoke to it — belongs
+     * to that tab; any other — what another person wrote, from a tab of
+     * theirs — to every tab, under `''`.
+     *
+     * @return array<string, int>
+     */
+    public function countUnreadByTabForUser(UserEntityInterface $user): array
+    {
+        $alias = $this->getEntityQueryAlias();
+        $waiting = fn () => $this->createQueryBuilder($alias)
+            ->innerJoin(UserConversationParticipant::class, 'reader', 'ON', 'reader.conversation = '.$alias.'.conversation AND reader.user = :user')
+            ->andWhere($alias.'.author IS NULL OR '.'IDENTITY('.$alias.'.author) != reader.id')
+            ->andWhere('reader.dateLastRead IS NULL OR '.$alias.'.dateCreated > reader.dateLastRead')
+            ->setParameter('user', $user);
+
+        // The reader's own tabs: those they wrote a line of the conversation from.
+        $rows = $waiting()
+            ->select($alias.'.tab AS tab', 'COUNT('.$alias.'.id) AS unread')
+            ->andWhere($alias.'.tab IS NOT NULL')
+            ->andWhere('EXISTS (SELECT own.id FROM '.$this->getEntityName().' own WHERE own.conversation = '.$alias.'.conversation AND IDENTITY(own.author) = reader.id AND own.tab = '.$alias.'.tab)')
+            ->groupBy($alias.'.tab')
+            ->getQuery()
+            ->getArrayResult();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[(string) $row['tab']] = (int) $row['unread'];
+        }
+
+        $total = (int) $waiting()->select('COUNT('.$alias.'.id)')->getQuery()->getSingleScalarResult();
+
+        return ['' => $total - array_sum($counts)] + $counts;
+    }
 }
