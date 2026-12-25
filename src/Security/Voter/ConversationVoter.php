@@ -3,6 +3,7 @@
 namespace Wexample\SymfonyConversation\Security\Voter;
 
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Wexample\SymfonyConversation\Entity\Traits\Manipulator\ConversationEntityManipulatorTrait;
 use Wexample\SymfonyConversation\Repository\UserParticipantRepository;
 use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
@@ -25,7 +26,8 @@ class ConversationVoter extends AbstractEntityVoter
     protected function voteOnAttribute(
         string $attribute,
         mixed $subject,
-        TokenInterface $token
+        TokenInterface $token,
+        ?Vote $vote = null
     ): bool {
         $user = $token->getUser();
 
