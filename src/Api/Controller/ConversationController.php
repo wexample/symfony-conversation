@@ -120,11 +120,14 @@ class ConversationController extends AbstractApiController
     ): ApiResponse {
         $conversation = $this->findGranted($conversationRepository, $id, AbstractEntityVoter::VIEW);
         $user = $this->getUser();
+        $reader = $user instanceof UserEntityInterface
+            ? $userParticipantRepository->findOneByConversationAndUser($conversation, $user)
+            : null;
 
-        // Nobody signed in — an application without accounts —: nobody's
-        // reading to keep.
-        if ($user instanceof UserEntityInterface) {
-            $conversationService->markRead($userParticipantRepository->findOneByConversationAndUser($conversation, $user));
+        // Nobody signed in — an application without accounts —, or somebody
+        // the application lets read without taking part: no reading to keep.
+        if ($reader) {
+            $conversationService->markRead($reader);
         }
 
         return self::apiResponseSuccess();
